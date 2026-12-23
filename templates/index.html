@@ -3,60 +3,349 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Translator</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <title>DeepL Clone • Free Translation</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/modern-css-reset/dist/reset.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256 +..."
+    crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <style>
+        :root {
+            --bg: #f2f2f2;
+            --card: #ffffff;
+            --primary: #006e42;
+            --primary-hover: #005a36;
+            --text: #202124;
+            --muted: #70757a;
+            --border: #dfe1e5;
+            --success: #34a853;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            background-color: #f8f9fa; /* Light grey background */
-            padding-top: 3rem; /* Top padding for content */
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
         }
-        .container {
-            max-width: 600px; /* Limiting container width */
-            background-color: #ffffff; /* White background for form */
-            padding: 2rem; /* Padding inside the container */
-            border-radius: 10px; /* Rounded corners */
-            box-shadow: 0 0 10px rgba(0,0,0,0.1); /* Subtle shadow for depth */
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+            overflow: hidden;
         }
-        h1 {
-            text-align: center; /* Center align heading */
+
+        .header {
+            background: var(--primary);
+            color: #fff;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .form-group {
-            margin-bottom: 1.5rem; /* Space between form groups */
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
         }
-        textarea.form-control {
-            resize: none; /* Prevent resizing of textarea */
+        .header .badge {
+            background: rgba(255,255,255,.2);
+            padding: .2rem .6rem;
+            border-radius: 10px;
+            font-size: .75rem;
         }
-        button[type="submit"] {
-            width: 100%; /* Full width button */
+
+        .main {
+            padding: 2rem;
+        }
+
+        .status {
+            color: var(--muted);
+            font-size: .875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .textarea-wrapper {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .textarea-wrapper textarea {
+            width: 100%;
+            padding: 1rem;
+            font-family: inherit;
+            font-size: 1rem;
+            border: none;
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.5;
+        }
+        .textarea-wrapper textarea:focus {
+            outline: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: .5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .controls select {
+            flex: 1;
+            padding: .5rem 1rem;
+            font-size: .875rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+        }
+        .controls .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: .2rem .5rem;
+            background: #e8eaed;
+            border-radius: 12px;
+            font-size: .75rem;
+            color: #5f6368;
+            margin-left: .2rem;
+        }
+        .controls .chip .lang-code {
+            margin-left: .3rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            padding: .7rem 1.4rem;
+            font-size: .875rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background .15s, transform .05s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .result-card {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        .result-card.show { display: block; }
+        .result-card.success { border-left: 4px solid var(--success); }
+
+        .footer {
+            padding: 1rem 2rem;
+            color: var(--muted);
+            font-size: .75rem;
+            text-align: center;
+            background: #f1f3f4;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Translation Service</h1>
-        <p class="lead">Enter the text you wish to translate, choose the language, and click Translate!</p>
-        <form method="POST">
-            <div class="form-group">
-                <textarea name="text" cols="20" rows="5" class="form-control" placeholder="Enter text to translate"></textarea>
+    <div class="app-wrapper">
+        <div class="header">
+            <h1>Translator</h1>
+            <span class="badge">DeepL Clone</span>
+        </div>
+
+        <main class="main">
+            <p class="status" id="status">Enter text to translate</p>
+
+            <form id="translateForm">
+                <div class="textarea-wrapper">
+                    <textarea name="text" placeholder="Type or paste text here..." maxlength="5000"></textarea>
+                </div>
+
+                <div class="controls">
+                    <select name="language" id="targetLang">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="it">Italian</option>
+                        <option value="pt">Portuguese</option>
+                        <option value="ru">Russian</option>
+                        <option value="zh-CN">Chinese (Simplified)</option>
+                        <option value="ja">Japanese</option>
+                    </select>
+                    <span class="chip">
+                        <span>Auto-detect</span>
+                        <input type="checkbox" id="autoDetect" checked hidden>
+                        <label for="autoDetect" class="lang-code">A</label>
+                    </span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="translateBtn">
+                    Translate!
+                </button>
+            </form>
+
+            <!-- Result card -->
+            <div class="result-card" id="resultCard" style="border-left-color: var(--success);">
+                <div>
+                    <strong>Translation:</strong> <span id="translatedText" class="break-word"></span>
+                </div>
+                <div style="margin-top: .5rem; color: var(--muted); font-size: .875rem;">
+                    <span id="sourceLang">Auto-detected</span> → <span id="targetLangCode"></span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm w-100" onclick="copyToClipboard()">
+                    Copy translation
+                </button>
             </div>
-            <div class="form-group">
-                <label for="language">Language:</label>
-                <select name="language" class="form-control">
-                    <option value="en">English</option>
-                    <option value="it">Italian</option>
-                    <option value="ja">Japanese</option>
-                    <option value="ru">Russian</option>
-                    <option value="de">German</option>
-                </select>
+
+            <div class="footer">
+                Powered by Azure Translator • Built with ❤️ for Nova AI Companion
             </div>
-            <div class="form-group">
-                <button type="submit" class="btn btn-success">Translate!</button>
-            </div>
-        </form>
+        </main>
     </div>
 
-    <!-- Bootstrap JS Bundle (Popper.js included) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-KyZXEAg3QhqLMpG8r+WUpO2HfH8q9nIuRJyF6a5MBQsPZjZ+yCU5HG91b7Hp5ZNH" crossorigin="anonymous"></script>
+    <script>
+        // DOM elements
+        const form = document.getElementById("translateForm");
+        const translateBtn = document.getElementById("translateBtn");
+        const resultCard = document.getElementById("resultCard");
+        const translatedText = document.getElementById("translatedText");
+        const sourceLang = document.getElementById("sourceLang");
+        const targetLangCode = document.getElementById("targetLangCode");
+        const status = document.getElementById("status");
+
+        // Language map (names → codes)
+        const langMap = {
+            "English": "en", "Spanish": "es", "French": "fr", "German": "de",
+            "Italian": "it", "Portuguese": "pt", "Russian": "ru", "Chinese": "zh-CN",
+            "Japanese": "ja"
+        };
+
+        // Detect language using langdetect via our Flask endpoint
+        async function detectLang(text) {
+            try {
+                const res = await fetch("/detect", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ text })
+                });
+                const data = await res.json();
+                return data.source_lang || "en";
+            } catch (e) {
+                console.warn("Detection failed, defaulting to en", e);
+                return "en";
+            }
+        }
+
+        // Submit form
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const textArea = form.querySelector("textarea");
+            const text = textArea.value.trim();
+            const selectedLang = document.getElementById("targetLang").value;
+            const autoDetect = document.getElementById("autoDetect").checked;
+
+            if (!text) {
+                status.textContent = "Please enter some text.";
+                status.style.color = "var(--primary)";
+                return;
+            }
+
+            // Determine target language
+            let target = selectedLang;
+            let source = "auto";
+
+            if (autoDetect) {
+                source = await detectLang(text);
+            } else {
+                source = "auto";
+            }
+
+            // Disable button while fetching
+            translateBtn.disabled = true;
+            translateBtn.textContent = "Translating…";
+            status.textContent = "Translating…";
+            status.style.color = "#666";
+
+            try {
+                const res = await fetch("/translate", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ text, target_language: target, source_lang: source })
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Populate UI
+                translatedText.textContent = data.translated_text || "—";
+                sourceLang.textContent = data.source_lang || "auto";
+                targetLangCode.textContent = data.target_lang || target;
+                resultCard.classList.add("show");
+
+                status.textContent = "Ready";
+                status.style.color = "var(--success)";
+            } catch (err) {
+                console.error(err);
+                translatedText.textContent = "Translation failed";
+                sourceLang.textContent = "—";
+                targetLangCode.textContent = "—";
+                status.textContent = `Error: ${err.message}`;
+                status.style.color = "var(--primary)";
+            } finally {
+                translateBtn.disabled = false;
+                translateBtn.textContent = "Translate!";
+            }
+        });
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            const copyText = translatedText.textContent || "";
+            navigator.clipboard.writeText(copyText).then(() => {
+                status.textContent = "Copied to clipboard!";
+                setTimeout(() => status.textContent = "Ready", 1500);
+            });
+        }
+
+        // Auto-resize textarea
+        const textarea = document.querySelector("textarea");
+        textarea.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = Math.min(this.scrollHeight, 300) + "px";
+        });
+    </script>
 </body>
 </html>
